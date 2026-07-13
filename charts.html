@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Charts - Badshah Stocks</title>
+  <link rel="shortcut icon" href="1.png" type="image/x-icon"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <!-- Lightweight Charts — open source, MIT, no TradingView branding -->
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="charts-page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img src="1.png" alt="logo" class="nav-logo" onerror="this.style.display='none'"/>
+      <span class="brand-name">Badshah <span class="gold">Stocks</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="charts.html" class="active"><i class="fas fa-chart-line"></i> Live Charts</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="market-status"><span class="dot green"></span> Live</div>
+      <button class="btn-outline" id="navLoginBtn" onclick="window.location.href='auth.html'">Login</button>
+      <button class="btn-gold" id="navSignupBtn" onclick="window.location.href='auth.html#signup'">Sign Up</button>
+      <div class="user-avatar hidden" id="userAvatar">
+        <span id="userInitial">B</span>
+        <div class="dropdown">
+          <a href="index.html">Dashboard</a>
+          <a href="#" onclick="logout()">Logout</a>
+        </div>
+      </div>
+    </div>
+    <div class="hamburger" id="hamburger"><i class="fas fa-bars"></i></div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Dashboard</a>
+    <a href="charts.html">Live Charts</a>
+    <a href="auth.html">Login / Sign Up</a>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+
+  <!-- CHARTS LAYOUT -->
+  <div class="charts-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="pair-sidebar">
+      <div class="sidebar-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="pairSearch" placeholder="Search pair..." oninput="filterPairs(this.value)"/>
+      </div>
+
+      <div class="pair-group" id="pg-metals">
+        <div class="pair-group-label"><i class="fas fa-coins"></i> Metals</div>
+        <div class="pair-item active" data-pair="XAUUSD" onclick="selectPair('XAUUSD',this)">
+          <span class="pi-name">XAU/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-XAUUSD">--</span><span class="pi-change" id="sc-XAUUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="XAGUSD" onclick="selectPair('XAGUSD',this)">
+          <span class="pi-name">XAG/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-XAGUSD">--</span><span class="pi-change" id="sc-XAGUSD">--</span></div>
+        </div>
+      </div>
+
+      <div class="pair-group" id="pg-commodities">
+        <div class="pair-group-label"><i class="fas fa-oil-well"></i> Commodities</div>
+        <div class="pair-item" data-pair="USOIL" onclick="selectPair('USOIL',this)">
+          <span class="pi-name">WTI Oil</span>
+          <div class="pi-right"><span class="pi-price" id="sp-USOIL">--</span><span class="pi-change" id="sc-USOIL">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="UKOIL" onclick="selectPair('UKOIL',this)">
+          <span class="pi-name">Brent Oil</span>
+          <div class="pi-right"><span class="pi-price" id="sp-UKOIL">--</span><span class="pi-change" id="sc-UKOIL">--</span></div>
+        </div>
+      </div>
+
+      <div class="pair-group" id="pg-crypto">
+        <div class="pair-group-label"><i class="fab fa-bitcoin"></i> Crypto</div>
+        <div class="pair-item" data-pair="BTCUSD" onclick="selectPair('BTCUSD',this)">
+          <span class="pi-name">BTC/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-BTCUSD">--</span><span class="pi-change" id="sc-BTCUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="ETHUSD" onclick="selectPair('ETHUSD',this)">
+          <span class="pi-name">ETH/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-ETHUSD">--</span><span class="pi-change" id="sc-ETHUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="SOLUSD" onclick="selectPair('SOLUSD',this)">
+          <span class="pi-name">SOL/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-SOLUSD">--</span><span class="pi-change" id="sc-SOLUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="BNBUSD" onclick="selectPair('BNBUSD',this)">
+          <span class="pi-name">BNB/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-BNBUSD">--</span><span class="pi-change" id="sc-BNBUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="XRPUSD" onclick="selectPair('XRPUSD',this)">
+          <span class="pi-name">XRP/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-XRPUSD">--</span><span class="pi-change" id="sc-XRPUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="ADAUSD" onclick="selectPair('ADAUSD',this)">
+          <span class="pi-name">ADA/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-ADAUSD">--</span><span class="pi-change" id="sc-ADAUSD">--</span></div>
+        </div>
+      </div>
+
+      <div class="pair-group" id="pg-forex">
+        <div class="pair-group-label"><i class="fas fa-dollar-sign"></i> Forex</div>
+        <div class="pair-item" data-pair="EURUSD" onclick="selectPair('EURUSD',this)">
+          <span class="pi-name">EUR/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-EURUSD">--</span><span class="pi-change" id="sc-EURUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="GBPUSD" onclick="selectPair('GBPUSD',this)">
+          <span class="pi-name">GBP/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-GBPUSD">--</span><span class="pi-change" id="sc-GBPUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="USDJPY" onclick="selectPair('USDJPY',this)">
+          <span class="pi-name">USD/JPY</span>
+          <div class="pi-right"><span class="pi-price" id="sp-USDJPY">--</span><span class="pi-change" id="sc-USDJPY">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="USDCHF" onclick="selectPair('USDCHF',this)">
+          <span class="pi-name">USD/CHF</span>
+          <div class="pi-right"><span class="pi-price" id="sp-USDCHF">--</span><span class="pi-change" id="sc-USDCHF">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="AUDUSD" onclick="selectPair('AUDUSD',this)">
+          <span class="pi-name">AUD/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-AUDUSD">--</span><span class="pi-change" id="sc-AUDUSD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="USDCAD" onclick="selectPair('USDCAD',this)">
+          <span class="pi-name">USD/CAD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-USDCAD">--</span><span class="pi-change" id="sc-USDCAD">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="NZDUSD" onclick="selectPair('NZDUSD',this)">
+          <span class="pi-name">NZD/USD</span>
+          <div class="pi-right"><span class="pi-price" id="sp-NZDUSD">--</span><span class="pi-change" id="sc-NZDUSD">--</span></div>
+        </div>
+      </div>
+
+      <div class="pair-group" id="pg-stocks">
+        <div class="pair-group-label"><i class="fas fa-building-columns"></i> Stocks</div>
+        <div class="pair-item" data-pair="AAPL" onclick="selectPair('AAPL',this)">
+          <span class="pi-name">AAPL</span>
+          <div class="pi-right"><span class="pi-price" id="sp-AAPL">--</span><span class="pi-change" id="sc-AAPL">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="TSLA" onclick="selectPair('TSLA',this)">
+          <span class="pi-name">TSLA</span>
+          <div class="pi-right"><span class="pi-price" id="sp-TSLA">--</span><span class="pi-change" id="sc-TSLA">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="MSFT" onclick="selectPair('MSFT',this)">
+          <span class="pi-name">MSFT</span>
+          <div class="pi-right"><span class="pi-price" id="sp-MSFT">--</span><span class="pi-change" id="sc-MSFT">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="NVDA" onclick="selectPair('NVDA',this)">
+          <span class="pi-name">NVDA</span>
+          <div class="pi-right"><span class="pi-price" id="sp-NVDA">--</span><span class="pi-change" id="sc-NVDA">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="AMZN" onclick="selectPair('AMZN',this)">
+          <span class="pi-name">AMZN</span>
+          <div class="pi-right"><span class="pi-price" id="sp-AMZN">--</span><span class="pi-change" id="sc-AMZN">--</span></div>
+        </div>
+        <div class="pair-item" data-pair="GOOGL" onclick="selectPair('GOOGL',this)">
+          <span class="pi-name">GOOGL</span>
+          <div class="pi-right"><span class="pi-price" id="sp-GOOGL">--</span><span class="pi-change" id="sc-GOOGL">--</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CHART AREA -->
+    <main class="chart-main">
+
+      <!-- TOP BAR -->
+      <div class="chart-topbar">
+        <div class="chart-pair-info">
+          <div class="chart-pair-icon" id="chartIcon"><i class="fas fa-coins"></i></div>
+          <div>
+            <div class="chart-pair-name" id="chartPairName">XAU/USD</div>
+            <div class="chart-pair-sub" id="chartPairSub">Gold Spot</div>
+          </div>
+          <div class="chart-live-price" id="chartLivePrice">--</div>
+          <div class="chart-live-change" id="chartLiveChange">--</div>
+        </div>
+        <div class="chart-controls">
+          <div class="tf-group">
+            <button class="tf-btn" onclick="setTimeframe('1',this)">1M</button>
+            <button class="tf-btn" onclick="setTimeframe('5',this)">5M</button>
+            <button class="tf-btn" onclick="setTimeframe('15',this)">15M</button>
+            <button class="tf-btn active" onclick="setTimeframe('60',this)">1H</button>
+            <button class="tf-btn" onclick="setTimeframe('240',this)">4H</button>
+            <button class="tf-btn" onclick="setTimeframe('D',this)">1D</button>
+            <button class="tf-btn" onclick="setTimeframe('W',this)">1W</button>
+          </div>
+          <div class="chart-type-group">
+            <button class="ct-btn active" id="btnCandle" onclick="setChartType('candle',this)" title="Candlestick"><i class="fas fa-chart-candlestick"></i></button>
+            <button class="ct-btn" id="btnLine" onclick="setChartType('line',this)" title="Line"><i class="fas fa-chart-line"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OHLC BAR -->
+      <div class="ohlc-bar">
+        <span>O: <strong id="ohlcO">--</strong></span>
+        <span>H: <strong id="ohlcH" class="green">--</strong></span>
+        <span>L: <strong id="ohlcL" class="red">--</strong></span>
+        <span>C: <strong id="ohlcC">--</strong></span>
+        <span class="ohlc-time" id="ohlcTime">--</span>
+        <span class="live-dot-label"><span class="dot green"></span> Live</span>
+      </div>
+
+      <!-- CHART CONTAINER -->
+      <div class="canvas-wrap" id="chartContainer">
+        <div class="chart-loading" id="chartLoading">
+          <div class="spinner"></div><span>Loading live data...</span>
+        </div>
+      </div>
+
+      <!-- VOLUME -->
+      <div class="volume-wrap" id="volumeContainer"></div>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="charts.js"></script>
+</body>
+</html>
